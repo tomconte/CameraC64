@@ -55,11 +55,12 @@ LIMITS = {"name": 30, "subtitle": 30, "promotional_text": 170, "keywords": 100, 
 REVIEW_NOTES_LIMIT = 4000
 
 RELEASE_TYPES = ["MANUAL", "AFTER_APPROVAL"]
-AGE_RATING_LEVELS = ["NONE", "INFREQUENT_OR_MILD", "FREQUENT_OR_INTENSE"]
+AGE_RATING_LEVELS = ["NONE", "INFREQUENT_OR_MILD", "FREQUENT_OR_INTENSE", "INFREQUENT", "FREQUENT"]
 CONTENT_RIGHTS = ["DOES_NOT_USE_THIRD_PARTY_CONTENT", "USES_THIRD_PARTY_CONTENT"]
 # The states in which a version's listing, or the app's information, can still change.
 EDITABLE_STATES = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
-# The age-rating declaration's attributes that are not questions to answer.
+# The age-rating declaration's attributes that are not questions to answer: overrides, a link, and Korea's
+# classification number for games.
 AGE_RATING_NOT_ASKED = {
     "kidsAgeBand",
     "ageRatingOverride",
@@ -68,6 +69,7 @@ AGE_RATING_NOT_ASKED = {
     "seventeenPlus",
     "gamblingAndContests",
     "developerAgeRatingInfoUrl",
+    "gracRatingClassificationNumber",
 }
 # The App Review contact's details, which the script reads only to say whether they are there.
 CONTACT_FIELDS = ["contactFirstName", "contactLastName", "contactPhone", "contactEmail"]
@@ -476,10 +478,9 @@ class Publisher:
         self.heading("Category")
         wanted = self.listing["app"]["primary_category"]
         current = self.api.find(f"/v1/appInfos/{info['id']}/primaryCategory")
-        if self.compare("primary category", current["id"] if current else None, wanted):
-            if not self.skip_if_not_editable(editable):
-                relationships = {"primaryCategory": relationship("appCategories", wanted)}
-                self.patch("appInfos", info["id"], relationships=relationships)
+        changed = self.compare("primary category", current["id"] if current else None, wanted)
+        if changed and not self.skip_if_not_editable(editable):
+            self.patch("appInfos", info["id"], relationships={"primaryCategory": relationship("appCategories", wanted)})
 
     def age_rating(self, info, editable):
         self.heading("Age rating")
@@ -671,6 +672,10 @@ class Publisher:
             self.say(f"    {status}: {count}")
         if available == 0:
             self.todo.append("Once Apple approves the version, make the app available: Pricing and Availability")
+        elif statuses.get("CANNOT_SELL") == len(territories):
+            self.todo.append(
+                "Once Apple approves the version, check that it can be sold: every territory says CANNOT_SELL now"
+            )
 
     def purchases(self, app):
         self.heading("In-app purchases")
@@ -683,6 +688,11 @@ class Publisher:
                 f"  {attributes.get('productId')}: {attributes.get('name')}, "
                 f"{attributes.get('inAppPurchaseType')}, {attributes.get('state')}"
             )
+            if attributes.get("state") == "APPROVED":
+                self.todo.append(
+                    f"Decide whether {attributes.get('productId')} stays on sale, as {self.wanted} sells nothing "
+                    "(docs/RELEASE.md)"
+                )
 
     def screenshots(self, localizations):
         self.heading("Screenshots")
@@ -696,6 +706,11 @@ class Publisher:
             self.say(f"  {locale}: {listed}")
             if not any(counts.get(kind) for kind in IPHONE_SCREENSHOTS):
                 self.todo.append(f"Add {locale} screenshots of a 6.9-inch iPhone, 1320 by 2868 (docs/RELEASE.md)")
+            older = sorted(kind for kind, count in counts.items() if count and kind not in IPHONE_SCREENSHOTS)
+            if older:
+                self.todo.append(
+                    f"Remove the {locale} screenshots of other sizes, from an earlier version: {', '.join(older)}"
+                )
 
     def summary(self):
         self.heading("Summary")

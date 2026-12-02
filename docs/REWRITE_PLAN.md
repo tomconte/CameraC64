@@ -320,7 +320,7 @@ How the app looks and behaves, screen by screen, is in [UX.md](UX.md).
 Restoring the listing (the record still exists, confirmed September 2026):
 
 1. Use the legacy bundle ID. The 2013 project builds as `com.camerac64`, derived from its target name; check that it matches the record.
-2. Create version 3.0 (the last version shipped was 1.2) and upload a build.
+2. Create version 3.0 and upload a build. The App Store's last version is 2.1, from 2013; a 3.0 prepared in 2017 was never submitted, and becomes this one.
 3. Refresh the metadata (screenshots, App Privacy details, age rating, description). The new in-app purchase comes with a later version.
 4. Submit. After approval, make the app available again under Pricing and Availability.
 

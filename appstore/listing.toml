@@ -16,15 +16,17 @@ bundle_id = "com.camerac64"
 [version]
 # Must be MARKETING_VERSION in project.yml.
 string = "3.0"
-copyright = "2026 Thomas Conté"
+copyright = "2012-2026 Thomas Conté"
 # MANUAL: once Apple approves the version, it waits for you to release it. AFTER_APPROVAL: it goes out at once.
+# The 2017 draft of 3.0 had AFTER_APPROVAL.
 release = "MANUAL"
 # The build to submit: "latest" takes the newest build of this version that App Store Connect has processed.
 # Builds for this record come from the TestFlight workflow, run by hand with app: release (docs/CI.md).
 build = "latest"
 
 [app]
-primary_category = "PHOTOGRAPHY"
+# App Store Connect's category IDs: Photo & Video is PHOTO_AND_VIDEO.
+primary_category = "PHOTO_AND_VIDEO"
 # "Does your app contain, show, or access third-party content?" This is yours to answer, so it stays unset
 # until you decide: the app ships the C64 character ROM's shapes (plan, section 17). Answering
 # USES_THIRD_PARTY_CONTENT also states that you have the rights to it.
@@ -45,9 +47,11 @@ Send to C64 appears only once an Ultimate 64, C64 Ultimate or Ultimate-II+ is se
 The app is open source: https://github.com/tomconte/CameraC64
 '''
 
-# The age-rating questions, under the API's names. Each is NONE, INFREQUENT_OR_MILD or FREQUENT_OR_INTENSE, or
-# true or false. Camera C64 shows only what its camera sees; Settings' links to camerac64.com open in Safari,
-# which is not unrestricted web access in the app.
+# The age-rating questions, under the API's names: NONE, INFREQUENT_OR_MILD or FREQUENT_OR_INTENSE, or true or
+# false. Camera C64 shows only what its camera sees, and nothing it makes goes to anyone unless the user shares it
+# through iOS. Settings' links to camerac64.com open in Safari, which is not unrestricted web access in the app.
+# Apple adds questions from time to time, and requires answers to them with the next update: a plan lists those
+# the listing doesn't answer yet.
 [age_rating]
 alcoholTobaccoOrDrugUseOrReferences = "NONE"
 contests = "NONE"
@@ -63,6 +67,20 @@ violenceRealistic = "NONE"
 violenceRealisticProlongedGraphicOrSadistic = "NONE"
 gambling = false
 unrestrictedWebAccess = false
+# Added in 2025.
+gunsOrOtherWeapons = "NONE"
+advertising = false
+ageAssurance = false
+healthOrWellnessTopics = false
+lootBox = false
+messagingAndChat = false
+parentalControls = false
+socialMedia = false
+socialMediaAgeRestricted = false
+userGeneratedContent = false
+# Added on 16 November 2026.
+datingAndRelationships = false
+sharedLocation = false
 
 [localizations.en-US]
 # The app's name on the App Store, at most 30 characters.

@@ -40,7 +40,7 @@ Keep the listing in step with the app: a change to what the app does or shows ma
 
 ## Releasing 3.0
 
-The record, `com.camerac64`, holds the 2013 app, removed from sale since 2018 (plan, section 12).
+The record, `com.camerac64`, holds the 2013 app, version 2.1, which the App Store no longer sells (plan, section 12). It also holds a 3.0 prepared in 2017 and never submitted: the listing takes it over. Its territories are all ticked under Pricing and Availability, but each says it can't sell the app.
 
 1. Decide what is still open:
    - the name and the badge, against the Commodore trademark (plan, section 17)
@@ -52,4 +52,4 @@ The record, `com.camerac64`, holds the 2013 app, removed from sale since 2018 (p
 4. Push a commit starting with `[appstore plan]`, read the run's summary, change the listing until it is right, then push one starting with `[appstore]`. Its build is the newest that App Store Connect has processed, so run `[appstore]` again if the build uploaded in step 3 was still processing.
 5. On the website: App Privacy, the App Review contact, the screenshots, and the other devices.
 6. Submit it.
-7. Once Apple approves it, release it, and make the app available again under Pricing and Availability.
+7. Once Apple approves it, release it, and check under Pricing and Availability that the App Store can sell it again.
