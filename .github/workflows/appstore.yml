@@ -1,0 +1,92 @@
+name: App Store listing
+
+# Compares appstore/listing.toml with App Store Connect, or makes App Store
+# Connect match it, through the App Store Connect API (docs/RELEASE.md).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "plan: show what differs, changing nothing. apply: make App Store Connect match the listing."
+        type: choice
+        options: [plan, apply]
+        default: plan
+  # A pushed commit whose message starts with [appstore plan] compares, and one
+  # whose message starts with [appstore] applies, for tools that can push but
+  # cannot start workflows by hand. As for [testflight], only the start counts.
+  push:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  listing:
+    name: App Store listing
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[appstore')
+    concurrency:
+      group: appstore
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      MESSAGE: ${{ github.event.head_commit.message }}
+      MODE_INPUT: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Choose what to do
+        run: |
+          if [ -n "$MODE_INPUT" ]; then
+            mode=$MODE_INPUT
+          elif [[ $MESSAGE == "[appstore plan]"* ]]; then
+            mode=plan
+          elif [[ $MESSAGE == "[appstore]"* ]]; then
+            mode=apply
+          else
+            echo "::error::Start the commit message with [appstore plan] or [appstore]"
+            exit 1
+          fi
+          echo "MODE=$mode" >> "$GITHUB_ENV"
+
+      - name: Check the listing
+        run: python3 appstore/publish.py check
+
+      # The same key as the TestFlight workflow's (docs/CI.md).
+      - name: Write the App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8" ]; then
+            echo "::error::Missing the secrets ASC_KEY_ID, ASC_ISSUER_ID or ASC_KEY_P8 (see docs/CI.md)"
+            exit 1
+          fi
+          key="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$key"
+          chmod 600 "$key"
+          echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
+
+      # The repository is public, and so is this log: the script never prints
+      # the App Review contact's details.
+      - name: Compare with App Store Connect, or apply the listing
+        run: python3 -u appstore/publish.py "$MODE" 2>&1 | tee "$RUNNER_TEMP/report.txt"
+
+      - name: Summarise
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/report.txt" ] || exit 0
+          {
+            echo "### App Store listing: $MODE"
+            echo ""
+            echo '```'
+            cat "$RUNNER_TEMP/report.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"

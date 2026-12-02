@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Camera C64 is being rewritten from scratch as an iOS 26 SwiftUI app that turns camera shots into authentic Commodore 64 pictures. What the app does and why is in `docs/REWRITE_PLAN.md`, how it looks and behaves is in `docs/UX.md`, and how CI and TestFlight work is in `docs/CI.md`. This file only covers how to work in the code. The 2012–2013 app lives at tag `legacy-1.2`, not in the tree.
+Camera C64 is being rewritten from scratch as an iOS 26 SwiftUI app that turns camera shots into authentic Commodore 64 pictures. What the app does and why is in `docs/REWRITE_PLAN.md`, how it looks and behaves is in `docs/UX.md`, how CI and TestFlight work is in `docs/CI.md`, and how a version reaches the App Store is in `docs/RELEASE.md`. This file only covers how to work in the code. The 2012–2013 app lives at tag `legacy-1.2`, not in the tree.
 
 ## Commands
 
@@ -21,6 +21,7 @@ swift run -c release --package-path Tools c64conv benchmark -o /tmp/report   # q
 swift run -c release --package-path Tools c64conv speed                      # how long a viewfinder frame takes here
 C64/build.sh                           # after editing C64/*.s: reassembles DisplayPrograms.swift
 python3 design/export_skin.py          # after editing design/svg: puts the app's skin into its asset catalog
+python3 appstore/publish.py check      # the App Store listing's required fields and lengths, as CI checks them
 swift format lint --strict --recursive Packages App Tools       # CI fails on any finding
 swift format format --in-place --recursive Packages App Tools   # apply the formatting
 ```
@@ -46,6 +47,8 @@ xcodebuild test -project CameraC64.xcodeproj -scheme CameraC64 \
 - **TestFlight:** a pushed commit whose message starts with `[testflight]` uploads a TestFlight build of the dev app, `com.camerac64.dev` (`.github/workflows/testflight.yml`). The marker exists because the GitHub integration cannot start workflows by hand (it gets a 403). Uploads to the release app happen only through a manual run with `app: release`.
   - Upload one on your own whenever a change alters the app's UI (what its screens show, or how they behave), so it can be tried on a phone: once CI is green on the change, push a commit whose message starts with `[testflight]`, an empty one if nothing is left to commit. Otherwise, only when asked.
   - Check that the TestFlight run succeeds, and say which build it uploaded.
+- **App Store listing:** a pushed commit whose message starts with `[appstore plan]` compares `appstore/listing.toml` with App Store Connect and changes nothing; one that starts with `[appstore]` makes App Store Connect match it (`.github/workflows/appstore.yml`, `docs/RELEASE.md`). Read the run's summary after either.
+  - `[appstore plan]` is safe whenever the listing changes. Push `[appstore]` only when the user asks: it changes the App Store record.
 
 ## Architecture
 
@@ -58,6 +61,9 @@ xcodebuild test -project CameraC64.xcodeproj -scheme CameraC64 \
   - `C64/build.sh` assembles them into `C64Core` as `DisplayPrograms.swift`. That file is generated: never edit it, and commit it with the sources.
   - Exported programs copy the VIC-II's memory into the bank at `$C000`, or for PETSCII, which uses the C64's own character ROM, the bank at `$8000`.
 - **`Tools/`** is a Swift package on top of `C64Core`: the `c64conv` CLI, a small PNG codec, the quality benchmark (`Tools/Benchmark/`), and the tests that run exported programs in VICE.
+- **`appstore/`** holds the App Store listing, `listing.toml`, and `publish.py`, which sends it through the App Store Connect API using only Python's standard library and `openssl`.
+  - Keep the listing in step with the app: a change to what the app does or shows may change its description, review notes or what's new.
+  - The repository and its workflow logs are public: the App Review contact's details stay out of the listing, and `publish.py` never prints them.
 - **`design/`** holds SVG redraws of the camera screen's elements in the style of the 2013 artwork, written by `design/make_svgs.py`, to edit by hand (`design/README.md`). They use no SVG filters, so that every editor, and Xcode, keeps each effect as a shape.
   - The badge's letters are traced from the 2013 title bar's bitmap by `design/trace_badge.py` (it needs potrace) into `design/badge_letters.py`, which `make_svgs.py` reads: run it only to trace them again.
   - The app draws them as they are: `design/export_skin.py` copies them, without their reference layers, into `App/Resources/Assets.xcassets/Skin`, where Xcode keeps them as vectors. That folder is generated: never edit it, and commit it with the SVGs. CI checks that they match.

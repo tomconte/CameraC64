@@ -326,6 +326,8 @@ Restoring the listing (the record still exists, confirmed September 2026):
 
 Until then, TestFlight cannot install builds of the removed-from-sale record. Development builds therefore go to a separate dev app, `com.camerac64.dev` (see [CI.md](CI.md)).
 
+The listing's text and settings are kept in `appstore/listing.toml`, and sent to App Store Connect by a workflow ([RELEASE.md](RELEASE.md)).
+
 ## 13. Tech stack
 
 - **Language and tools**: Swift 6 language mode, SwiftUI, Swift Testing, Xcode 26, `swift format` for linting.
@@ -373,6 +375,7 @@ C64/                      6502 display programs
 Tools/                    c64conv CLI, VICE comparison tests, quality benchmark
 docs/                     this plan, the UX (UX.md) and design notes
 site/                     the website, camerac64.com: support page and privacy policy
+appstore/                 the App Store listing, and the script that sends it to App Store Connect
 ```
 
 ## 16. Milestones

@@ -1,0 +1,128 @@
+# Camera C64's App Store listing: what App Store Connect asks for with each version.
+#
+# appstore/publish.py sends it there, through the App Store Connect API (docs/RELEASE.md):
+#   - a pushed commit whose message starts with [appstore plan] shows what would change, and changes nothing
+#   - one whose message starts with [appstore] makes App Store Connect match this file
+# A field left out of this file is left as App Store Connect has it. CI checks the file on every push, as
+# python3 appstore/publish.py check does.
+#
+# The repository is public: the App Review contact's name, phone number and email are not here, but entered on
+# the website.
+#
+# The text uses the app's own words and British spelling, as its screens do.
+
+bundle_id = "com.camerac64"
+
+[version]
+# Must be MARKETING_VERSION in project.yml.
+string = "3.0"
+copyright = "2026 Thomas Conté"
+# MANUAL: once Apple approves the version, it waits for you to release it. AFTER_APPROVAL: it goes out at once.
+release = "MANUAL"
+# The build to submit: "latest" takes the newest build of this version that App Store Connect has processed.
+# Builds for this record come from the TestFlight workflow, run by hand with app: release (docs/CI.md).
+build = "latest"
+
+[app]
+primary_category = "PHOTOGRAPHY"
+# "Does your app contain, show, or access third-party content?" This is yours to answer, so it stays unset
+# until you decide: the app ships the C64 character ROM's shapes (plan, section 17). Answering
+# USES_THIRD_PARTY_CONTENT also states that you have the rights to it.
+# content_rights = "DOES_NOT_USE_THIRD_PARTY_CONTENT"
+
+[review]
+demo_account_required = false
+# What App Review reads before trying the app. At most 4,000 characters.
+notes = '''
+Camera C64 needs no account and no setup.
+
+Point the camera at anything: the TV at the top of the screen shows it as a Commodore 64 picture, converted live. Swipe across the TV to change the graphics mode, and use the keys below it to change the monitor. The capture key at the bottom of the screen, or a volume button, takes a shot. The TV then holds the shot, the strip below it shows the shot in every mode, and Share, Save to Photos and Delete appear. The capture key goes back to the camera.
+
+Tapping the badge at the top switches the TV off, as an old TV switches off; any key switches it back on.
+
+Send to C64 appears only once an Ultimate 64, C64 Ultimate or Ultimate-II+ is set up in Settings. These devices add network access to a real Commodore 64. Send to C64 sends the picture's program to the device's REST API on the local network, which is why the app asks for local network access; the app uses the network for nothing else. Trying it needs that hardware.
+
+The app is open source: https://github.com/tomconte/CameraC64
+'''
+
+# The age-rating questions, under the API's names. Each is NONE, INFREQUENT_OR_MILD or FREQUENT_OR_INTENSE, or
+# true or false. Camera C64 shows only what its camera sees; Settings' links to camerac64.com open in Safari,
+# which is not unrestricted web access in the app.
+[age_rating]
+alcoholTobaccoOrDrugUseOrReferences = "NONE"
+contests = "NONE"
+gamblingSimulated = "NONE"
+horrorOrFearThemes = "NONE"
+matureOrSuggestiveThemes = "NONE"
+medicalOrTreatmentInformation = "NONE"
+profanityOrCrudeHumor = "NONE"
+sexualContentGraphicAndNudity = "NONE"
+sexualContentOrNudity = "NONE"
+violenceCartoonOrFantasy = "NONE"
+violenceRealistic = "NONE"
+violenceRealisticProlongedGraphicOrSadistic = "NONE"
+gambling = false
+unrestrictedWebAccess = false
+
+[localizations.en-US]
+# The app's name on the App Store, at most 30 characters.
+name = "Camera C64"
+# Below the name, at most 30 characters.
+subtitle = "Pictures a real C64 can show"
+privacy_policy_url = "https://camerac64.com/privacy/"
+support_url = "https://camerac64.com/support/"
+marketing_url = "https://camerac64.com/"
+
+# Above the description, at most 170 characters. It can change at any time, without a new version.
+promotional_text = '''
+Every shot is real Commodore 64 graphics, ready to run on a real C64. Version 3.0 is rewritten from scratch, and every monitor is now free.
+'''
+
+# At most 4,000 characters. Each line is a paragraph.
+description = '''
+Camera C64 turns your iPhone into a Commodore 64 camera. Every picture it takes is real C64 graphics: memory a C64 can show, in one of its own graphics modes, within every limit of its VIC-II video chip. So each shot also comes as a program that shows it on a real C64, or in an emulator.
+
+A RETRO CAMERA
+• The viewfinder shows what the camera sees as a C64 picture, live, converted just as the shot will be.
+• Like an instant camera, it holds one shot at a time: share it, save it to Photos, send it to your C64, or take the next one.
+• A TV with scanlines, glow and a curved tube. Tap the badge, and the picture closes into a bright line and a dot, as an old TV's did.
+• Turn the phone, and the TV turns with it, between two columns of controls.
+• Shoot with the capture key, the volume buttons or the Camera Control, with the front or back camera, every lens, zoom, flash and exposure.
+
+THE C64'S OWN MODES
+• Hires: 320 × 200 pixels, 2 colours in each 8 × 8 cell.
+• Multicolour: 160 × 200 wide pixels, 4 colours in each 4 × 8 cell.
+• PETSCII: 40 × 25 of the C64's own graphics characters, one colour each.
+• BBS: PETSCII with letters and digits too, like the art of the old bulletin boards.
+After the shot, see it in every mode, and keep the one you like.
+
+SIX MONITORS
+A PAL TV, whose colours blur and blend, a Commodore monitor, a sharp flat screen, and black-and-white, amber and green monitors. Each picture is made for the monitor you choose: on a TV, it uses the colour mixes that C64 artists rely on.
+
+FILES FOR YOUR C64
+• A .prg program that shows the picture, and a .d64 disk image that holds it.
+• Koala and Art Studio files of hires and multicolour pictures, for C64 paint programs.
+• A pixel-exact PNG, with one pixel for each C64 pixel.
+• With an Ultimate 64, C64 Ultimate or Ultimate-II+ on your network, Send to C64 shows the picture on your C64.
+
+PRIVATE
+No account, no ads, no tracking: everything happens on your iPhone.
+
+Camera C64 is free and open source, under the MIT licence.
+
+Camera C64 is not affiliated with Commodore.
+'''
+
+# At most 100 characters, separated by commas. Words in the app's name count already, so they are not
+# repeated. Commodore is left out: App Review's guidelines (2.3.7) bar other companies' trademarks there.
+keywords = "retro,8-bit,8bit,pixel art,petscii,vintage,crt,dither,demoscene,80s,old school,bitmap,lo-fi"
+
+# What's new in this version, at most 4,000 characters.
+whats_new = '''
+Camera C64 is back, rewritten from scratch.
+
+• Its pictures are now real Commodore 64 graphics, which a real C64 can show: hires, multicolour, PETSCII and BBS.
+• Every shot comes as C64 files too: a program, a disk image, and Koala or Art Studio pictures. With an Ultimate, send it straight to your C64.
+• The black-and-white, amber and green monitors are now free for everyone, with a PAL TV, a Commodore monitor and a sharp screen.
+• A new TV, with scanlines, glow and a curved tube, which turns with the phone.
+'''

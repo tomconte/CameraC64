@@ -84,6 +84,17 @@ jobs:
           path: ${{ runner.temp }}/benchmark
           if-no-files-found: ignore
 
+  # The App Store listing's required fields, lengths and URLs, offline
+  # (docs/RELEASE.md). It needs Python 3.11, which the Swift container may lack.
+  listing:
+    name: App Store listing (Linux)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the App Store listing
+        run: python3 appstore/publish.py check
+
   vice:
     name: VICE comparison (macOS)
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository

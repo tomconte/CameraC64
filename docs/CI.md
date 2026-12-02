@@ -9,6 +9,7 @@
 | C64Core and tools (Linux) | `ubuntu-latest`, `swift:6.3.3-noble` container | `swift format lint`; reassemble the display programs with cc65 and check that `DisplayPrograms.swift` is unchanged; build and test `C64Core`, in debug and optimised; test the tools; run the quality benchmark and check its scores against `Tools/Benchmark/scores.txt` |
 | App (iOS) | `macos-26` or the [self-hosted Mac](#the-self-hosted-mac), Xcode 26.6 | check that the skin in the asset catalog matches `design/svg` (`design/export_skin.py --check`); generate the project with XcodeGen, run the tests in the iOS Simulator (iPhone 17), build an unsigned archive for devices |
 | VICE comparison (macOS) | `macos-26` or the self-hosted Mac, Xcode 26.6 | install VICE with Homebrew, then run the tools' tests, which run every exported program in VICE and compare its screen with the renderer's |
+| App Store listing (Linux) | `ubuntu-latest` | check `appstore/listing.toml` offline: required fields, App Store Connect's lengths, addresses ([RELEASE.md](RELEASE.md)) |
 | Benchmark with image64 (macOS) | `macos-26` or the self-hosted Mac, Xcode 26.6 | after the Linux job: build a fixed version of [image64](https://github.com/nschneir/image64) and run the quality benchmark with it as a baseline. It never fails the run: its scores are for comparison |
 
 If the app tests fail, the job keeps the `.xcresult` bundle as a download on the run page. Pass or fail, it keeps pictures of the camera screen's controls in each state, on an iPhone 17 upright and sideways, and of every element of the skin, as the `Screens` download: `ScreenshotTests` draws them as the app does. That is how to see the screen without a Mac, though the test's renderer leaves out what UIKit draws, such as Share's menu and the mode strip, and the TV stays dark. If the VICE comparison fails, its job keeps the screens that differ, VICE's and the renderer's, as a download. The quality benchmark always keeps its page, with every picture next to its photo, and adds its scores to the run's summary.
@@ -83,6 +84,8 @@ If the export fails with "Unable to process request - PLA Update available", the
 After an upload, App Store Connect takes a few minutes to process the build. It then appears under TestFlight, where internal testers can install it with the TestFlight app. The app icon is a placeholder for now.
 
 Builds of the dev app, like debug builds, show Settings → Development → Speed Benchmark: it times each stage of a viewfinder frame on the phone, and shares the results as text (plan, section 10). They also show CRT Tuning, which puts sliders for the CRT layer's look below the TV on the camera screen. Copy puts their values on the clipboard, to be sent and made the standard look (`CRT.standard`).
+
+The App Store listing workflow, `.github/workflows/appstore.yml`, uses the same API key to send `appstore/listing.toml` to App Store Connect, on a commit starting with `[appstore]` ([RELEASE.md](RELEASE.md)).
 
 ### Setting up the dev app
 
