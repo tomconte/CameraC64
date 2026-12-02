@@ -136,6 +136,24 @@ struct LayoutTests {
         }
     }
 
+    /// With the phone upright, the badge in the top bar is as large as the room
+    /// between the switches allows, and stays 6 points clear of them on every
+    /// iPhone: of the flash switch on the left, and of the CRT switch and the
+    /// settings key, which takes touches 44 points square, on the right.
+    @Test func badgeFitsBetweenTheSwitches() {
+        let flash = idealSize(of: CaseSwitch(title: "FLASH", isOn: false, accessibilityName: "", action: {})).width
+        let crt = idealSize(of: CaseSwitch(title: "CRT", isOn: true, accessibilityName: "", action: {})).width
+        // The bar's paddings, and the settings key's.
+        let left = 12 + flash
+        let right = 1 + 44 + 1 + crt
+        for phone in Self.phones {
+            let half = min(phone.width / 2 - left, phone.width / 2 - right)
+            let badge = TopBar.badgeWidth(forBarWidth: phone.width)
+            #expect(badge / 2 + 6 <= half, "\(phone.name): a badge \(badge) points wide in \(2 * half)")
+            #expect(badge >= 134)
+        }
+    }
+
     /// In landscape, the TV sits between two columns of controls, which fit
     /// beside it on every iPhone, in the camera and in a review, and share
     /// what it leaves of the screen.

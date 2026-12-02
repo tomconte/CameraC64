@@ -24,7 +24,7 @@ A TV above a C64, as in the 2013 app, but with a TV of the right shape.
 
 **Portrait**, from top to bottom:
 
-1. a top bar, beige as the 2013 app's: the flash switch, the app's badge, the CRT switch and settings, below grooves like the C64's vent
+1. a top bar, beige as the 2013 app's: the flash switch, the app's badge, as large as the room between the switches allows, the CRT switch and settings, below grooves like the C64's vent
 2. the TV, across the full width: about 402×304 pt on an iPhone 17, with the picture at 335×224 pt (about 1 pt per C64 pixel)
 3. zoom buttons (0.5×, 1×, 2×…)
 4. the mode dial
