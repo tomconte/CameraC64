@@ -73,8 +73,11 @@ AGE_RATING_NOT_ASKED = {
 }
 # The App Review contact's details, which the script reads only to say whether they are there.
 CONTACT_FIELDS = ["contactFirstName", "contactLastName", "contactPhone", "contactEmail"]
-# Screenshot sizes App Store Connect accepts for iPhone apps, largest first: 6.9 or 6.7 inches, then 6.5.
-IPHONE_SCREENSHOTS = ["APP_IPHONE_67", "APP_IPHONE_65"]
+# The screenshots App Store Connect requires of an iPhone app, as its screenshot specifications said in December
+# 2026: those of an iPhone with Dynamic Island and a medium display, such as the iPhone 17 Pro, 1206 by 2622.
+REQUIRED_SCREENSHOTS = "APP_IPHONE_61"
+# Those of today's iPhones: the larger ones, which are optional, and the required ones.
+IPHONE_SCREENSHOTS = ["APP_IPHONE_67", "APP_IPHONE_65", REQUIRED_SCREENSHOTS]
 
 
 def load():
@@ -704,8 +707,10 @@ class Publisher:
                 counts[item["attributes"].get("screenshotDisplayType")] = len(shots)
             listed = ", ".join(f"{kind} ({count})" for kind, count in sorted(counts.items())) or "none"
             self.say(f"  {locale}: {listed}")
-            if not any(counts.get(kind) for kind in IPHONE_SCREENSHOTS):
-                self.todo.append(f"Add {locale} screenshots of a 6.9-inch iPhone, 1320 by 2868 (docs/RELEASE.md)")
+            if not counts.get(REQUIRED_SCREENSHOTS):
+                self.todo.append(
+                    f"Add {locale} screenshots from an iPhone 17 Pro or similar, 1206 by 2622 (docs/RELEASE.md)"
+                )
             older = sorted(kind for kind, count in counts.items() if count and kind not in IPHONE_SCREENSHOTS)
             if older:
                 self.todo.append(

@@ -33,7 +33,10 @@ Keep the listing in step with the app: a change to what the app does or shows ma
 
 - **App Privacy**: the API can't set it. Camera C64 collects nothing, as its privacy manifest and privacy policy say, so the answer is "No, we do not collect data from this app".
 - **The App Review contact**: under App Review Information, on the version's page.
-- **Screenshots**: they must be taken on a phone, since the Simulator has no camera and its TV shows static. App Store Connect needs those of a 6.9-inch iPhone, 1320 × 2868 upright or 2868 × 1320 sideways, and uses them for smaller iPhones too. The dev app's camera screen is the release app's; only its Settings differ.
+- **Screenshots**: they must be taken on a phone, since the Simulator has no camera and its TV shows static.
+  - App Store Connect requires 1 to 10 of an iPhone with Dynamic Island and a medium display, such as the iPhone 17 Pro: 1206 × 2622 upright, or 2622 × 1206 sideways, in PNG or JPEG ([its specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications), December 2026). Those of a Pro Max are optional.
+  - The dev app's camera screen is the release app's; only its Settings differ.
+  - Screenshots of sizes that no longer apply, such as the 2012 ones of 3.5 and 4-inch iPhones, are listed in Media Manager, under View All Sizes.
 - **Other devices**: under Pricing and Availability, keep the app off Apple Silicon Macs and Apple Vision Pro, where iPhone apps can be offered too. A Mac can't tell how it is held, and on Vision Pro, apps get no camera.
 - **Submitting**: Add for Review, then Submit for Review.
 - **Releasing**: with `release = "MANUAL"`, an approved version waits for Release This Version.
