@@ -17,3 +17,6 @@ DerivedData/
 
 # The quality benchmark's photos (Tools/Benchmark/get-photos.sh)
 /Tools/Benchmark/photos/
+
+# Python
+__pycache__/
