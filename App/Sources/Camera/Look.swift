@@ -200,11 +200,13 @@ struct LED: View {
 
 /// The "Camera C64" badge from the 2013 app's title bar.
 struct CameraBadge: View {
-    /// A narrower badge, for the column beside the TV in landscape.
-    var compact = false
+    /// How wide the badge is: in the top bar, as wide as the room between the
+    /// switches leaves it (`TopBar.badgeWidth`), and narrower in the column
+    /// beside the TV in landscape.
+    var width: CGFloat
 
     var body: some View {
-        SkinImage(element: Skin.badge, width: compact ? 110 : Skin.badge.face.width)
+        SkinImage(element: Skin.badge, width: width)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Camera C64")
     }

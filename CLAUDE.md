@@ -59,6 +59,7 @@ xcodebuild test -project CameraC64.xcodeproj -scheme CameraC64 \
   - Exported programs copy the VIC-II's memory into the bank at `$C000`, or for PETSCII, which uses the C64's own character ROM, the bank at `$8000`.
 - **`Tools/`** is a Swift package on top of `C64Core`: the `c64conv` CLI, a small PNG codec, the quality benchmark (`Tools/Benchmark/`), and the tests that run exported programs in VICE.
 - **`design/`** holds SVG redraws of the camera screen's elements in the style of the 2013 artwork, written by `design/make_svgs.py`, to edit by hand (`design/README.md`). They use no SVG filters, so that every editor, and Xcode, keeps each effect as a shape.
+  - The badge's letters are traced from the 2013 title bar's bitmap by `design/trace_badge.py` (it needs potrace) into `design/badge_letters.py`, which `make_svgs.py` reads: run it only to trace them again.
   - The app draws them as they are: `design/export_skin.py` copies them, without their reference layers, into `App/Resources/Assets.xcassets/Skin`, where Xcode keeps them as vectors. That folder is generated: never edit it, and commit it with the SVGs. CI checks that they match.
   - `Skin.swift` says where each element's face is on its canvas, which holds its shadow too; `SkinTests` checks it against the images, and that iOS draws every SVG feature they use as Inkscape does.
   - The case's grooves, which recall the C64's vent, are drawn in code (`Vent.swift`): `TopVent` above the top bar, round the Dynamic Island, and `VentBand` in the free space between controls, never behind a key.

@@ -12,6 +12,20 @@ struct TopBar: View {
     var onSettings: () -> Void
 
     var body: some View {
+        GeometryReader { proxy in
+            bar(width: proxy.size.width)
+        }
+        .frame(height: ScreenMetrics.topBarHeight)
+    }
+
+    /// How wide the badge is in a top bar `width` points wide: 134 points on
+    /// the narrowest iPhones, up to 150 where the room between the switches
+    /// allows, keeping it clear of them (`LayoutTests`).
+    static func badgeWidth(forBarWidth width: CGFloat) -> CGFloat {
+        min(150, max(134, width - 241))
+    }
+
+    private func bar(width: CGFloat) -> some View {
         ZStack {
             HStack(spacing: 0) {
                 if model.stage == .live {
@@ -29,7 +43,7 @@ struct TopBar: View {
             // As the 2013 app's title bar did, the badge switches the TV off
             // and on.
             Button(action: onPower) {
-                CameraBadge()
+                CameraBadge(width: Self.badgeWidth(forBarWidth: width))
                     .padding(.horizontal, 8)
                     .frame(height: ScreenMetrics.topBarHeight)
                     .contentShape(Rectangle())
@@ -37,7 +51,7 @@ struct TopBar: View {
             .buttonStyle(.plain)
             .powerSwitchAccessibility(tvOn: model.tvOn)
         }
-        .frame(height: ScreenMetrics.topBarHeight)
+        .frame(width: width, height: ScreenMetrics.topBarHeight)
     }
 }
 

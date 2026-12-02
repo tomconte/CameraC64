@@ -36,7 +36,7 @@ struct ControlsColumn: View {
         VStack(spacing: 12) {
             // As in the top bar, the badge switches the TV off and on.
             Button(action: onPower) {
-                CameraBadge(compact: true)
+                CameraBadge(width: 110)
                     .padding(.vertical, 8)
                     .contentShape(Rectangle())
             }
