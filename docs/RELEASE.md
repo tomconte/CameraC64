@@ -25,6 +25,8 @@ Each run's summary lists:
 
 A field left out of the listing is left as App Store Connect has it. CI checks the listing on every push: required fields, App Store Connect's lengths, addresses, and that its version is `MARKETING_VERSION` in `project.yml`. `python3 appstore/publish.py check` does the same, and shows how much of each limit the text uses.
 
+Once App Review has approved a version, its listing can't change, and `[appstore]` stops without changing anything. A plan still lists what differs. The next version brings the changes: raise `MARKETING_VERSION` in `project.yml` and `version.string` in the listing together, and `[appstore]` creates that version. Until then, only the screenshots can change, through a product page test (below).
+
 The repository is public, and so are its workflow logs. So the App Review contact's name, phone number and email are not in the listing, and the script only says whether they are set. It needs only Python's standard library and the `openssl` command, which signs the API's tokens.
 
 Keep the listing in step with the app: a change to what the app does or shows may change the description, the review notes or what's new.

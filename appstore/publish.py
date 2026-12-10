@@ -59,6 +59,13 @@ AGE_RATING_LEVELS = ["NONE", "INFREQUENT_OR_MILD", "FREQUENT_OR_INTENSE", "INFRE
 CONTENT_RIGHTS = ["DOES_NOT_USE_THIRD_PARTY_CONTENT", "USES_THIRD_PARTY_CONTENT"]
 # The states in which a version's listing, or the app's information, can still change.
 EDITABLE_STATES = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"}
+# The states of a version submitted for review that App Review hasn't finished with.
+REVIEW_STATES = {"READY_FOR_REVIEW", "WAITING_FOR_REVIEW", "IN_REVIEW", "WAITING_FOR_EXPORT_COMPLIANCE"}
+# What a version takes, once App Review has approved the one before it, to bring the listing's changes.
+NEXT_VERSION = (
+    "A new version brings the listing's changes: raise MARKETING_VERSION in project.yml and version.string in the "
+    "listing together (docs/RELEASE.md)."
+)
 # The age-rating declaration's attributes that are not questions to answer: overrides, a link, and Korea's
 # classification number for games.
 AGE_RATING_NOT_ASKED = {
@@ -332,6 +339,18 @@ class Publisher:
         self.changes = 0
         self.todo = []
         self.wanted = str(listing["version"]["string"])
+        # The version's state, or None while it doesn't exist.
+        self.version_state = None
+
+    @property
+    def preparing(self):
+        """Whether the version is still being prepared: it doesn't exist yet, or its listing can still change."""
+        return self.version_state is None or self.version_state in EDITABLE_STATES
+
+    @property
+    def approved(self):
+        """Whether App Review has approved the version, so that only a new version can change its listing."""
+        return not self.preparing and self.version_state not in REVIEW_STATES
 
     def say(self, line=""):
         print(line, flush=True)
@@ -430,14 +449,16 @@ class Publisher:
             if self.apply:
                 body = {"platform": "IOS", "versionString": self.wanted, **attributes}
                 version = self.create("appStoreVersions", body, {"app": relationship("apps", app["id"])})
+                self.version_state = state(version)
                 self.say(f"  Created version {self.wanted}.")
             return version, base
 
+        self.version_state = state(version)
         self.say(f"  Version {self.wanted}:")
-        if state(version) not in EDITABLE_STATES:
-            message = f"Version {self.wanted} is {state(version)}, so its listing can't change now"
+        if not self.preparing:
+            message = f"Version {self.wanted} is {self.version_state}, so its listing can't change now"
             if self.apply:
-                raise APIError(message)
+                raise APIError(f"{message}. {NEXT_VERSION}" if self.approved else message)
             self.say(f"  {message}.")
         current = version["attributes"]
         updates = {key: value for key, value in attributes.items() if self.compare(key, current.get(key), value)}
@@ -454,7 +475,7 @@ class Publisher:
         if not infos:
             return None, False
         if not editable:
-            self.say(f"  It can change only once version {self.wanted} exists: this compares with the current one.")
+            self.say("  It can change only while a version is being prepared: this compares with the current one.")
         return (editable or infos)[0], bool(editable)
 
     def skip_if_not_editable(self, editable):
@@ -752,31 +773,47 @@ class Publisher:
             listed = ", ".join(f"{kind} ({count})" for kind, count in sorted(counts.items())) or "none"
             self.say(f"  {locale}: {listed}")
             if not counts.get(REQUIRED_SCREENSHOTS):
+                how = ", through a product page test or with the next version" if self.approved else ""
                 self.todo.append(
-                    f"Add {locale} screenshots from an iPhone 17 Pro or similar, 1206 by 2622 (docs/RELEASE.md)"
+                    f"Add {locale} screenshots from an iPhone 17 Pro or similar, 1206 by 2622{how} (docs/RELEASE.md)"
                 )
             older = sorted(kind for kind, count in counts.items() if count and kind not in IPHONE_SCREENSHOTS)
             if older:
+                remove = "With the next version, remove" if self.approved else "Remove"
                 self.todo.append(
-                    f"Remove the {locale} screenshots of other sizes, from an earlier version: {', '.join(older)}"
+                    f"{remove} the {locale} screenshots of other sizes, from an earlier version: {', '.join(older)}"
                 )
 
     def summary(self):
         self.heading("Summary")
         if self.apply:
             self.say(f"  Made {self.changes} changes.")
-        elif self.changes:
+        elif self.changes and self.preparing:
             self.say(f"  {self.changes} changes to make: a commit whose message starts with [appstore] makes them.")
+        elif self.changes:
+            self.say(
+                f"  {self.changes} differences, which can't be sent while version {self.wanted} is "
+                f"{self.version_state}."
+            )
+            if self.approved:
+                self.say(f"  {NEXT_VERSION}")
         else:
             self.say("  App Store Connect matches the listing.")
+        todo = list(self.todo)
+        if self.preparing:
+            todo += [
+                "App Privacy: Data Not Collected, which the API can't set",
+                "Availability on Apple Silicon Macs and Apple Vision Pro: off",
+                "Add the version for review, and submit it",
+            ]
+        elif self.version_state == "PENDING_DEVELOPER_RELEASE":
+            todo.append(f"Release version {self.wanted}: App Review has approved it")
         self.say()
+        if not todo:
+            self.say("  Nothing left to do on the website.")
+            return
         self.say("  Still to do on the website (docs/RELEASE.md):")
-        for item in [
-            *self.todo,
-            "App Privacy: Data Not Collected, which the API can't set",
-            "Availability on Apple Silicon Macs and Apple Vision Pro: off",
-            "Add the version for review, and submit it",
-        ]:
+        for item in todo:
             self.say(f"  - {item}")
 
 
