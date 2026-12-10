@@ -37,6 +37,7 @@ Keep the listing in step with the app: a change to what the app does or shows ma
   - App Store Connect requires 1 to 10 of an iPhone with Dynamic Island and a medium display, such as the iPhone 17 Pro: 1206 × 2622 upright, or 2622 × 1206 sideways, in PNG or JPEG ([its specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications), December 2026). Those of a Pro Max are optional.
   - The dev app's camera screen is the release app's; only its Settings differ.
   - Screenshots of sizes that no longer apply, such as the 2012 ones of 3.5 and 4-inch iPhones, are listed in Media Manager, under View All Sizes.
+  - A live version's screenshots can change without a new version, through a product page test ([Apple's guide](https://developer.apple.com/help/app-store-connect/create-product-page-optimization-tests/apply-a-test-treatment-to-your-product-page)): add them to a test's treatment, submit it for review, then Apply Treatment to Current Product Page. That shows them to everyone and ends the test, whatever share of visitors it had. A plan lists each test's screenshots, with App Store Connect's reasons for any it turned down.
 - **Other devices**: under Pricing and Availability, keep the app off Apple Silicon Macs and Apple Vision Pro, where iPhone apps can be offered too. A Mac can't tell how it is held, and on Vision Pro, apps get no camera.
 - **Submitting**: Add for Review, then Submit for Review.
 - **Releasing**: with `release = "MANUAL"`, an approved version waits for Release This Version.

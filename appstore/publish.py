@@ -299,6 +299,21 @@ def state(item):
     return attributes.get("appVersionState") or attributes.get("state") or attributes.get("appStoreState") or "?"
 
 
+def describe_screenshot(shot):
+    """A screenshot's size, type and processing state, with App Store Connect's reasons if it was turned down. Not
+    its file name, which is the uploader's."""
+    attributes = shot["attributes"]
+    image = attributes.get("imageAsset") or {}
+    delivery = attributes.get("assetDeliveryState") or {}
+    size = f"{image['width']} by {image['height']}" if image.get("width") else "size unknown"
+    name = attributes.get("fileName") or ""
+    kind = name.rsplit(".", 1)[-1].upper() if "." in name else "no extension"
+    line = f"{size}, {kind}, {attributes.get('fileSize')} bytes, {delivery.get('state')}"
+    for problem in (delivery.get("errors") or []) + (delivery.get("warnings") or []):
+        line += f"; {problem.get('code')}: {problem.get('description')}"
+    return line
+
+
 def shown(value):
     if value is None or value == "":
         return "(none)"
@@ -369,7 +384,7 @@ class Publisher:
         self.review(version, base)
         self.build(app, version)
         self.content_rights(app)
-        for report in (self.price, self.availability, self.purchases):
+        for report in (self.price, self.availability, self.purchases, self.tests):
             try:
                 report(app)
             except APIError as error:
@@ -696,6 +711,35 @@ class Publisher:
                     f"Decide whether {attributes.get('productId')} stays on sale, as {self.wanted} sells nothing "
                     "(docs/RELEASE.md)"
                 )
+
+    def tests(self, app):
+        """The product page tests, whose treatments can replace a live version's screenshots (docs/RELEASE.md)."""
+        self.heading("Product page tests")
+        tests = self.api.get_all(f"/v1/apps/{app['id']}/appStoreVersionExperimentsV2")
+        if not tests:
+            self.say("  None.")
+        for test in tests:
+            attributes = test["attributes"]
+            self.say(
+                f"  {attributes.get('name')}: {attributes.get('state')}, "
+                f"{attributes.get('trafficProportion')}% of visitors"
+            )
+            for treatment in self.api.get_all(
+                f"/v2/appStoreVersionExperiments/{test['id']}/appStoreVersionExperimentTreatments"
+            ):
+                self.say(f"    {treatment['attributes'].get('name')}:")
+                for localization in self.api.get_all(
+                    f"/v1/appStoreVersionExperimentTreatments/{treatment['id']}"
+                    "/appStoreVersionExperimentTreatmentLocalizations"
+                ):
+                    locale = localization["attributes"].get("locale")
+                    for item in self.api.get_all(
+                        f"/v1/appStoreVersionExperimentTreatmentLocalizations/{localization['id']}/appScreenshotSets"
+                    ):
+                        self.say(f"      {locale}, {item['attributes'].get('screenshotDisplayType')}:")
+                        shots = self.api.get_all(f"/v1/appScreenshotSets/{item['id']}/appScreenshots")
+                        for number, shot in enumerate(shots, 1):
+                            self.say(f"        {number}. {describe_screenshot(shot)}")
 
     def screenshots(self, localizations):
         self.heading("Screenshots")
