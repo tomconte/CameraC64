@@ -741,14 +741,21 @@ class Publisher:
             self.say("  None.")
         for test in tests:
             attributes = test["attributes"]
+            dates = "".join(
+                f", {label} {attributes[key][:10]}"
+                for key, label in (("startDate", "started"), ("endDate", "ended"))
+                if attributes.get(key)
+            )
             self.say(
                 f"  {attributes.get('name')}: {attributes.get('state')}, "
-                f"{attributes.get('trafficProportion')}% of visitors"
+                f"{attributes.get('trafficProportion')}% of visitors{dates}"
             )
             for treatment in self.api.get_all(
                 f"/v2/appStoreVersionExperiments/{test['id']}/appStoreVersionExperimentTreatments"
             ):
-                self.say(f"    {treatment['attributes'].get('name')}:")
+                promoted = treatment["attributes"].get("promotedDate")
+                applied = f", applied to the product page {promoted[:10]}" if promoted else ""
+                self.say(f"    {treatment['attributes'].get('name')}{applied}:")
                 for localization in self.api.get_all(
                     f"/v1/appStoreVersionExperimentTreatments/{treatment['id']}"
                     "/appStoreVersionExperimentTreatmentLocalizations"
