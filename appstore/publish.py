@@ -741,9 +741,10 @@ class Publisher:
             self.say("  None.")
         for test in tests:
             attributes = test["attributes"]
+            now = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
             dates = "".join(
-                f", {label} {attributes[key][:10]}"
-                for key, label in (("startDate", "started"), ("endDate", "ended"))
+                f", {past if attributes[key][:19] <= now else future} {attributes[key][:10]}"
+                for key, past, future in (("startDate", "started", "starts"), ("endDate", "ended", "ends"))
                 if attributes.get(key)
             )
             self.say(
